@@ -17,6 +17,8 @@ export type ChangeMonthlySessionInput = { reservationId: string; toSlotId: SlotI
 export type SetSlotStatusInput = { slotId: SlotId; status: SlotStatus };
 /** 1日分をまとめて受付停止／再開する（お休みの枠はそのまま） */
 export type SetDayStatusInput = { date: ISODate; status: 'open' | 'paused' };
+/** 何日かをまとめてお休み／営業にする（お休みでは、予約がある枠は受付停止にとどめる） */
+export type SetDaysStatusInput = { dates: ISODate[]; status: 'closed' | 'open' };
 export type CancelByTokenInput = { token: string };
 /** スタッフのキャンセル入力（電話でのキャンセル、お店都合でお願いしたとき） */
 export type UpdateSettingsInput = { trialPrice: number };
@@ -35,6 +37,7 @@ export type Actions = {
     changeMonthlySession: (input: ChangeMonthlySessionInput, cb?: Callbacks) => void;
     setSlotStatus: (input: SetSlotStatusInput, cb?: Callbacks) => void;
     setDayStatus: (input: SetDayStatusInput, cb?: Callbacks) => void;
+    setDaysStatus: (input: SetDaysStatusInput, cb?: Callbacks) => void;
     cancelByToken: (input: CancelByTokenInput, cb?: Callbacks) => void;
     cancelByStaff: (input: CancelByStaffInput, cb?: Callbacks) => void;
     resolveRefund: (input: ResolveRefundInput, cb?: Callbacks) => void;

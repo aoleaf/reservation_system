@@ -10,6 +10,7 @@ export const {
     changeMonthlySession,
     setSlotStatus,
     setDayStatus,
+    setDaysStatus,
     cancelByToken,
     cancelByStaff,
     resolveRefund,

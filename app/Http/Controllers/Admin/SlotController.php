@@ -38,6 +38,7 @@ class SlotController extends Controller
 
                     return $p->calendarDay($date) + [
                         'label' => JaDate::dayLabel($date),
+                        'past' => $date < $p->today(), // まとめて選ぶときに、過ぎた日は選べない
                         'closed' => $slots->isNotEmpty() && $slots->every(fn ($s) => $s['status'] === SlotStatus::Closed->value),
                         'slots' => $slots->all(),
                     ];
@@ -51,6 +52,7 @@ class SlotController extends Controller
             'nextMonth' => $next,
             'months' => $months,
             'selected' => $this->selected($request->query('date'), $p),
+            'notice' => session('slots_notice'),
         ]);
     }
 
@@ -94,5 +96,33 @@ class SlotController extends Controller
         $service->setDayStatus($date, SlotStatus::from($data['status']));
 
         return back();
+    }
+
+    /** 選んだ何日かを、まとめてお休みにする／営業に戻す（予約がある枠は受付停止にとどめる） */
+    public function updateDays(Request $request, SlotService $service): RedirectResponse
+    {
+        $p = BookingPresenter::make();
+        $data = $request->validate([
+            'dates' => ['required', 'array', 'min:1', 'max:62'],
+            'dates.*' => ['required', 'string', 'date_format:Y-m-d', 'distinct', 'after_or_equal:'.$p->today()],
+            'status' => ['required', Rule::in([SlotStatus::Closed->value, SlotStatus::Open->value])],
+        ], [
+            'dates.required' => '日を選んでください',
+            'dates.min' => '日を選んでください',
+            'dates.max' => '一度に選べるのは62日までです',
+            'dates.*.after_or_equal' => '過ぎた日は変えられません',
+            'dates.*' => '日付を確かめてください',
+            'status.*' => '「お休み」か「営業」を選んでください',
+        ]);
+        $status = SlotStatus::from($data['status']);
+        $result = $service->setDaysStatus(array_values(array_unique($data['dates'])), $status);
+
+        $notice = $status === SlotStatus::Closed ? "{$result['days']}日をお休みにしました。" : "{$result['days']}日を営業に戻しました。";
+        if ($result['paused']) {
+            $notice .= '予約がある枠は、受付停止にしました（連絡してキャンセルを入力すると、お休みにできます）：'
+                .implode('、', array_map(fn ($x) => $p->slotLabel($x['slot'])."（{$x['count']}件）", $result['paused']));
+        }
+
+        return back()->with('slots_notice', $notice);
     }
 }
