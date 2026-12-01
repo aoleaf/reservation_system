@@ -19,4 +19,6 @@ export const httpActions: Actions = {
     confirmMemberLogin: (input, cb) => router.post(`/member/login/${input.token}`, {}, opts(cb)),
     cancelByToken: (input, cb) => router.post(`/r/${input.token}/cancel`, {}, opts(cb)),
     cancelByStaff: (input, cb) => router.post(`/admin/reservations/${input.reservationId}/cancel`, { reason: input.reason }, opts(cb)),
+    createMember: (input, cb) => router.post('/admin/members', input, opts(cb)),
+    updateMember: ({ memberId, ...input }, cb) => router.patch(`/admin/members/${memberId}`, input, opts(cb)),
 };

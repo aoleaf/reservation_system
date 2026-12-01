@@ -5,15 +5,25 @@ import type { AdminMemberShowProps } from '@/types/pages';
 import { Link } from '@inertiajs/react';
 
 /** 生徒の詳細（代理入力は次の段階） */
-export default function AdminMemberShow({ member, months }: AdminMemberShowProps) {
+export default function AdminMemberShow({ member, months, notice }: AdminMemberShowProps) {
     return (
         <AdminShell title="生徒の詳細" current="members" back={route('admin.members')}>
             {!member ? (
                 <NotFound message="生徒さんが見つかりません" backHref={route('admin.members')} backLabel="生徒一覧へ戻る" />
             ) : (
                 <>
+                    {notice && (
+                        <p role="status" className="text-paid mb-3 text-sm font-bold">
+                            {notice}
+                        </p>
+                    )}
                     <section className="border-line mb-4 rounded-lg border bg-white p-3 text-sm">
-                        <p className="text-lg font-bold">{member.name}</p>
+                        <div className="flex items-start gap-2">
+                            <p className="flex-1 text-lg font-bold">{member.name}</p>
+                            <Link href={route('admin.members.edit', member.id)} className="border-line shrink-0 rounded-md border px-3 py-1 text-xs">
+                                編集する
+                            </Link>
+                        </div>
                         <p className="text-ink-soft mt-1">
                             {member.memberNo}・{member.phone}
                             {member.email && `・${member.email}`}

@@ -63,7 +63,11 @@ Route::middleware(['auth', 'staff'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/settings/line/group', [Admin\SettingsController::class, 'chooseLineGroup'])->name('settings.line.group');
     Route::post('/settings/line/test', [Admin\SettingsController::class, 'testLine'])->name('settings.line.test');
     Route::get('/members', [Admin\MemberController::class, 'index'])->name('members');
+    Route::get('/members/new', [Admin\MemberController::class, 'create'])->name('members.new'); // {id} より先に
+    Route::post('/members', [Admin\MemberController::class, 'store'])->name('members.store');
     Route::get('/members/{id}', [Admin\MemberController::class, 'show'])->name('members.show');
+    Route::get('/members/{member}/edit', [Admin\MemberController::class, 'edit'])->name('members.edit');
+    Route::patch('/members/{member}', [Admin\MemberController::class, 'update'])->name('members.update');
 });
 
 // Stripe の通知（署名で確かめる）
