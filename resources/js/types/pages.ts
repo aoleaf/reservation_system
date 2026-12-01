@@ -160,7 +160,8 @@ export type AdminSlotsProps = {
         month: string;
         label: string;
         leadingBlanks: number;
-        days: (CalendarDay & { label: string; closed: boolean; slots: AdminSlotCell[] })[];
+        /** past は今日より前の日（まとめて選ぶときに選べない） */
+        days: (CalendarDay & { label: string; closed: boolean; past: boolean; slots: AdminSlotCell[] })[];
     }[];
     /** 選んでいる日（?date=）。パネルに出す。選んでいなければ null */
     selected: {
@@ -170,6 +171,8 @@ export type AdminSlotsProps = {
         /** 1日まとめての操作。営業の枠があれば pause、受付停止だけなら resume、どちらもなければ null */
         dayAction: 'pause' | 'resume' | null;
     } | null;
+    /** まとめてお休み／営業にしたあとのお知らせ（受付停止にとどめた枠も書く） */
+    notice?: string | null;
 };
 
 // ---- 生徒さん ----

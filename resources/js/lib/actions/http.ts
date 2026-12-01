@@ -10,6 +10,8 @@ export const httpActions: Actions = {
     submitMonthlySchedule: (input, cb) => router.post(`/member/schedule/${input.month}`, { slotIds: input.slotIds }, opts(cb)),
     changeMonthlySession: (input, cb) => router.post(`/member/change/${input.reservationId}`, { toSlotId: input.toSlotId }, opts(cb)),
     setDayStatus: (input, cb) => router.patch(`/admin/days/${input.date}`, { status: input.status }, opts(cb)),
+    // エラーのときだけ画面の状態（選んだ日）を残す。うまくいったら作り直して、選んだ日を消す
+    setDaysStatus: (input, cb) => router.patch('/admin/days', input, { ...opts(cb), preserveState: 'errors' }),
     setSlotStatus: (input, cb) => router.patch(`/admin/slots/${input.slotId}`, { status: input.status }, opts(cb)),
     resolveRefund: (input, cb) => router.post(`/admin/reservations/${input.reservationId}/refund-resolved`, {}, opts(cb)),
     updateSettings: (input, cb) => router.patch('/admin/settings', input, opts(cb)),
