@@ -1,4 +1,5 @@
 import MobileShell from '@/components/mobile-shell';
+import ShopLogo from '@/components/shop-logo';
 import { confirmMemberLogin } from '@/lib/actions';
 import type { MemberLoginConfirmProps } from '@/types/pages';
 import { Link } from '@inertiajs/react';
@@ -13,6 +14,7 @@ export default function MemberLoginConfirm({ token, valid }: MemberLoginConfirmP
 
     return (
         <MobileShell title="生徒さんのログイン">
+            <ShopLogo className="mt-4 mb-6" />
             {valid ? (
                 <>
                     <p className="mb-5 text-sm">下のボタンを押すと、マイページにログインします。</p>

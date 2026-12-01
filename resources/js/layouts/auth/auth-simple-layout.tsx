@@ -1,3 +1,4 @@
+import ShopLogo from '@/components/shop-logo';
 import { Link } from '@inertiajs/react';
 
 interface AuthLayoutProps {
@@ -14,8 +15,8 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
                 <div className="flex flex-col gap-8">
                     <div className="flex flex-col items-center gap-4">
                         {/* ロゴはお店の名前の文字だけ（明朝）。押すとお客様の予約のページへ */}
-                        <Link href={route('home')} className="font-mincho text-3xl font-bold tracking-[0.2em]">
-                            つちのね
+                        <Link href={route('home')}>
+                            <ShopLogo />
                         </Link>
 
                         <div className="space-y-2 text-center">
