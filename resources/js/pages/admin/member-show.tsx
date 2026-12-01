@@ -4,7 +4,7 @@ import StatusBadge from '@/components/status-badge';
 import type { AdminMemberShowProps } from '@/types/pages';
 import { Link } from '@inertiajs/react';
 
-/** 生徒の詳細（代理入力は次の段階） */
+/** 生徒の詳細。日程を移すときは、予約一覧でキャンセルしてからここで入れ直す（管理画面からの変更は回数に数えない） */
 export default function AdminMemberShow({ member, months, notice }: AdminMemberShowProps) {
     return (
         <AdminShell title="生徒の詳細" current="members" back={route('admin.members')}>
@@ -60,7 +60,9 @@ export default function AdminMemberShow({ member, months, notice }: AdminMemberS
                     >
                         この生徒さんの予約を入れる
                     </Link>
-                    <p className="text-ink-soft text-xs">日程変更の代理入力は次の段階で作ります。</p>
+                    <p className="text-ink-soft text-xs">
+                        日程を移すときは、予約一覧でもとの予約をキャンセルしてから、ここで入れ直してください（管理画面からの変更は、生徒さんの変更の回数に数えません）。
+                    </p>
                 </>
             )}
         </AdminShell>
