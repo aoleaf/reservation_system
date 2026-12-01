@@ -18,4 +18,6 @@ export const {
     testLine,
     requestMemberLogin,
     confirmMemberLogin,
+    createMember,
+    updateMember,
 } = httpActions;

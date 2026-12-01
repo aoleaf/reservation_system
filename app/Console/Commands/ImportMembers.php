@@ -83,8 +83,8 @@ class ImportMembers extends Command
             };
             if ($number === null && $email === null) {
                 // 見分けるものが無い行は新しく作る。同じ CSV を2回流して同じ人が2人できないように、名前と電話番号が同じ人がいれば止める
-                $twin = Member::query()->where('name', $name)->where('phone', $phone)->value('member_no');
-                $key = $name."\n".$phone;
+                $twin = Member::sameNameAndPhone($name, $phone)?->member_no;
+                $key = $name."\n".Member::phoneDigits($phone);
                 if ($twin || isset($seenNamePhone[$key])) {
                     $errors[] = "{$line}行目：{$name} さん（{$phone}）は".($twin ? " {$twin} でもう登録されています" : " {$seenNamePhone[$key]}行目と同じです").'。会員番号を書いてください';
 

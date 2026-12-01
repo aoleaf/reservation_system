@@ -62,6 +62,22 @@ class Member extends Model
             ->values();
     }
 
+    /**
+     * 名前と電話番号が同じ生徒さん（同じ人を2回登録しないため）。電話番号は数字だけで比べる（090-1111-2222 と 09011112222 は同じ）
+     */
+    public static function sameNameAndPhone(string $name, string $phone, ?int $exceptId = null): ?self
+    {
+        $digits = self::phoneDigits($phone);
+
+        return self::query()->where('name', $name)->when($exceptId, fn ($q) => $q->whereKeyNot($exceptId))->get()
+            ->first(fn (self $m) => self::phoneDigits($m->phone) === $digits);
+    }
+
+    public static function phoneDigits(string $phone): string
+    {
+        return preg_replace('/\D/', '', $phone);
+    }
+
     /** その月の提出・日程変更の記録（無ければ未保存の新しい行） */
     public function monthOf(string $month): MemberMonth
     {

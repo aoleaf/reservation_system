@@ -24,6 +24,9 @@ export type ResolveRefundInput = { reservationId: string };
 export type RequestMemberLoginInput = { email: string };
 export type ConfirmMemberLoginInput = { token: string };
 export type CancelByStaffInput = { reservationId: string; reason: CancelReason };
+/** 生徒さんの登録。email は空でもよい（会員番号は BE が振る） */
+export type CreateMemberInput = { name: string; phone: string; email: string };
+export type UpdateMemberInput = { memberId: string; name: string; phone: string; email: string };
 
 export type Actions = {
     createWebReservation: (input: CreateWebReservationInput, cb?: Callbacks) => void;
@@ -40,4 +43,6 @@ export type Actions = {
     testLine: (input: Record<string, never>, cb?: Callbacks) => void;
     requestMemberLogin: (input: RequestMemberLoginInput, cb?: Callbacks) => void;
     confirmMemberLogin: (input: ConfirmMemberLoginInput, cb?: Callbacks) => void;
+    createMember: (input: CreateMemberInput, cb?: Callbacks) => void;
+    updateMember: (input: UpdateMemberInput, cb?: Callbacks) => void;
 };
