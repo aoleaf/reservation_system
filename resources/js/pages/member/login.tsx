@@ -1,4 +1,5 @@
 import MobileShell from '@/components/mobile-shell';
+import ShopLogo from '@/components/shop-logo';
 import { requestMemberLogin } from '@/lib/actions';
 import { EMAIL_MESSAGE, isEmail, normalizeEmail } from '@/lib/contact';
 import type { MemberLoginProps } from '@/types/pages';
@@ -23,6 +24,7 @@ export default function MemberLogin({ sent, email: sentTo, minutes, errors: page
 
     return (
         <MobileShell title="生徒さんのログイン">
+            <ShopLogo className="mt-4 mb-6" />
             {sent ? (
                 <div className="bg-brand-faint mb-5 rounded-lg p-4 text-sm leading-relaxed">
                     <p className="font-bold">ログイン用のリンクを送りました</p>

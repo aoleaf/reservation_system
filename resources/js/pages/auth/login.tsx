@@ -36,7 +36,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
     };
 
     return (
-        <AuthLayout title="スタッフのログイン" description="メールアドレスとパスワードを入れてください">
+        <AuthLayout title="ログイン" description="メールアドレスとパスワードを入れてください">
             <Head title="ログイン" />
 
             <form className="flex flex-col gap-6" onSubmit={submit}>
@@ -89,7 +89,6 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                         ログイン
                     </Button>
                 </div>
-
             </form>
 
             {status && <div className="mb-4 text-center text-sm font-medium text-green-600">{status}</div>}
