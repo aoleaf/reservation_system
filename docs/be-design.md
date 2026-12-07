@@ -35,8 +35,8 @@ Stripe ─ webhook ─> StripeWebhookController ─> サービス（確定・期
 | stripe_rate | decimal(5,4) | 0.036。返金額の計算用（実際の手数料は Stripe 側） |
 | sessions_per_month | tinyint | 4 |
 | weekend_monthly_limit | tinyint | 3 |
-| shop_phone | string | 仮の値。森下様にいただく |
-| schedule_open_day | tinyint | 仮に 1。森下様に確認中 |
+| shop_phone | string | 仮の値。森下様にいただく。`php artisan settings:shop-phone` で変える |
+| schedule_open_day | tinyint | 仮に 1。森下様に確認中 → 回答 Q3 で `schedule_open_months_before`（=2）に変えた |
 | schedule_deadline_day | tinyint | 15 |
 | checkout_hold_minutes | smallint | 仮押さえの時間。Stripe Checkout の期限は最短 30 分なので 30 以上。仮に 60（森下様に確認中） |
 
@@ -147,6 +147,9 @@ Stripe ─ webhook ─> StripeWebhookController ─> サービス（確定・期
 | POST /admin/reservations/{reservation}/cancel | admin.reservations.cancel | Admin\ReservationController@cancel | スタッフ |
 | PATCH /admin/slots/{slot} | admin.slots.update | Admin\SlotController@update | スタッフ |
 | PATCH /admin/days/{date} | admin.days.update | Admin\DayController@update | スタッフ |
+| PATCH /admin/days | admin.days.bulk | Admin\SlotController@updateDays | スタッフ（12月に追加：何日かをまとめてお休み／営業） |
+| GET /admin/members/new・POST /admin/members | admin.members.new・store | Admin\MemberController | スタッフ（12月に追加：生徒さんの登録） |
+| GET /admin/members/{member}/edit・PATCH /admin/members/{member} | admin.members.edit・update | Admin\MemberController | スタッフ（12月に追加：生徒さんの編集） |
 
 - `/`（demo）は本番では消すか、お店のサイトへのリンクにする
 
@@ -160,6 +163,8 @@ Stripe ─ webhook ─> StripeWebhookController ─> サービス（確定・期
 | changeMonthlySession | MonthlyService::change | 本人の予約・月1回・前日まで・同じ月・同じ日に予約がない・残席 |
 | setSlotStatus | SlotService::setStatus | お休みは予約がない枠だけ |
 | setDayStatus | SlotService::setDayStatus | 営業と受付停止の枠だけを切り替える。お休みの枠はそのまま |
+| setDaysStatus | SlotService::setDaysStatus | 過ぎた日は不可。お休み：予約がある枠は受付停止にとどめる。営業：その日の枠をすべて営業に。枠を lockForUpdate してから数え直す |
+| createMember・updateMember | Members\MemberService | 名前・電話は必須、メールは空でもよい。ほかの人のメールと、同じ名前と電話番号（数字だけで比べる）は不可。会員番号は自動で振る |
 | cancelByToken | ReservationService::cancelByToken | トークンが合う・まだ有効。返金額を計算して Stripe で返金 |
 | cancelByStaff | ReservationService::cancelByStaff | まだ有効。返金はお客様と同じ計算（森下様の回答 Q1 しだいで「全額」を足す） |
 
