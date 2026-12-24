@@ -15,7 +15,15 @@ export default function AdminMembers({ monthLabel, filter, counts, members }: Ad
         </Link>
     );
     return (
-        <AdminShell title="生徒一覧" current="members">
+        <AdminShell
+            title="生徒一覧"
+            current="members"
+            actions={
+                <Link href={route('admin.members.new')} className="bg-brand rounded-lg px-4 py-2 text-sm font-bold text-white">
+                    生徒さんを登録
+                </Link>
+            }
+        >
             <div className="md:max-w-3xl">
                 <p className="mb-2 text-sm">
                     {monthLabel}の日程：未提出 <span className="text-alert font-bold">{counts.unsubmitted}名</span>／{counts.all}名

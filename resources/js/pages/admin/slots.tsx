@@ -3,11 +3,11 @@ import MonthCalendar from '@/components/month-calendar';
 import ReservationEntries from '@/components/reservation-entries';
 import SlotBar from '@/components/slot-bar';
 import StatusBadge from '@/components/status-badge';
-import { setDayStatus, setSlotStatus } from '@/lib/actions';
+import { setDayStatus, setDaysStatus, setSlotStatus } from '@/lib/actions';
 import type { SlotStatus } from '@/types/models';
 import type { AdminEntry, AdminSlotCell, AdminSlotsProps } from '@/types/pages';
 import { Link } from '@inertiajs/react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useState } from 'react';
 
 const STATUS_OPTIONS: { value: SlotStatus; label: string }[] = [
@@ -103,14 +103,47 @@ function PanelSlot({ s }: { s: AdminSlotCell & { entries: AdminEntry[] } }) {
     );
 }
 
+type Day = AdminSlotsProps['months'][number]['days'][number];
+
+/** カレンダーの1日の中身：日付と、3枠の帯 */
+function DayCell({ d }: { d: Day }) {
+    return (
+        <>
+            <span className={'self-center text-xs tabular-nums ' + (d.isToday ? 'bg-brand rounded-full px-1.5 font-bold text-white' : '')}>
+                {d.day}
+            </span>
+            {d.slots.map((s) => (
+                <SlotRow key={s.id} s={s} />
+            ))}
+        </>
+    );
+}
+
 /**
  * スタッフのカレンダー。常に2か月分。日を押すと、その日の予約・キャンセル・状態の切替をパネルで行う。
  * パネルは 1440px 以上ではカレンダーの横に並べ、それより狭いと右から（スマホは下から）重ねて出す。
+ * 「まとめて選ぶ」では、日を押すたびに選ぶ／外すを切り替え、選んだ日をまとめてお休み／営業にする。
  */
-export default function AdminSlots({ month, prevMonth, nextMonth, months, selected }: AdminSlotsProps) {
+export default function AdminSlots({ month, prevMonth, nextMonth, months, selected, notice }: AdminSlotsProps) {
     const keep = { preserveScroll: true, preserveState: true } as const;
     const closeHref = route('admin.slots', { month });
     const navBtn = 'flex h-9 items-center gap-1 rounded-full bg-white px-3 text-sm';
+    const [picking, setPicking] = useState(false);
+    const [picked, setPicked] = useState<string[]>([]);
+    const [bulkError, setBulkError] = useState<string | null>(null);
+    const [busy, setBusy] = useState(false);
+
+    const togglePick = (date: string) => setPicked((xs) => (xs.includes(date) ? xs.filter((x) => x !== date) : [...xs, date].sort()));
+    const stopPicking = () => {
+        setPicking(false);
+        setPicked([]);
+        setBulkError(null);
+    };
+    const applyBulk = (status: 'closed' | 'open') => {
+        setBusy(true);
+        setBulkError(null);
+        setDaysStatus({ dates: picked, status }, { onError: (e) => setBulkError(Object.values(e)[0] ?? null), onFinish: () => setBusy(false) });
+    };
 
     return (
         <AdminShell
@@ -119,6 +152,11 @@ export default function AdminSlots({ month, prevMonth, nextMonth, months, select
             wide
             actions={
                 <div className="flex gap-2">
+                    {!picking && (
+                        <button type="button" onClick={() => setPicking(true)} className={navBtn + ' border-line border'}>
+                            まとめて選ぶ
+                        </button>
+                    )}
                     <Link
                         href={route('admin.slots', { month: prevMonth, ...(selected ? { date: selected.date } : {}) })}
                         {...keep}
@@ -140,6 +178,16 @@ export default function AdminSlots({ month, prevMonth, nextMonth, months, select
                 </div>
             }
         >
+            {notice && (
+                <p role="status" className="text-paid border-line mb-4 rounded-lg border bg-white px-3 py-2 text-sm leading-relaxed font-bold">
+                    {notice}
+                </p>
+            )}
+            {picking && (
+                <p className="border-brand text-brand mb-4 rounded-lg border bg-white px-3 py-2 text-sm">
+                    お休み（または営業）にする日を押して選んでください。過ぎた日と、枠の無い日は選べません。
+                </p>
+            )}
             <p className="text-ink-soft mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                 <span className="flex items-center gap-1">
                     <span className="bg-brand inline-block h-2.5 w-4 rounded-sm" />
@@ -176,44 +224,54 @@ export default function AdminSlots({ month, prevMonth, nextMonth, months, select
                             <MonthCalendar
                                 leadingBlanks={m.leadingBlanks}
                                 days={m.days}
-                                renderDay={(d) => (
-                                    <Link
-                                        href={route('admin.slots', { month, date: d.date })}
-                                        {...keep}
-                                        aria-label={d.label}
-                                        aria-current={d.date === selected?.date ? 'date' : undefined}
-                                        className={
-                                            'flex w-full flex-col gap-1 rounded-md border px-1 pt-0.5 pb-1.5 text-left ' +
-                                            (d.date === selected?.date ? 'border-brand ring-brand ring-2' : 'border-line') +
-                                            (d.closed ? 'bg-line/50' : 'bg-white')
-                                        }
-                                    >
-                                        <span
+                                renderDay={(d) =>
+                                    picking ? (
+                                        <button
+                                            type="button"
+                                            onClick={() => togglePick(d.date)}
+                                            disabled={d.past || d.slots.length === 0}
+                                            aria-pressed={picked.includes(d.date)}
+                                            aria-label={d.label}
                                             className={
-                                                'self-center text-xs tabular-nums ' +
-                                                (d.isToday ? 'bg-brand rounded-full px-1.5 font-bold text-white' : '')
+                                                'relative flex w-full flex-col gap-1 rounded-md border px-1 pt-0.5 pb-1.5 text-left disabled:opacity-40 ' +
+                                                (picked.includes(d.date) ? 'border-brand ring-brand ring-2' : 'border-line') +
+                                                (d.closed ? 'bg-line/50' : 'bg-white')
                                             }
                                         >
-                                            {d.day}
-                                        </span>
-                                        {d.slots.map((s) => (
-                                            <SlotRow key={s.id} s={s} />
-                                        ))}
-                                    </Link>
-                                )}
+                                            {picked.includes(d.date) && (
+                                                <Check className="bg-brand absolute top-0.5 right-0.5 h-3.5 w-3.5 rounded-full p-0.5 text-white" />
+                                            )}
+                                            <DayCell d={d} />
+                                        </button>
+                                    ) : (
+                                        <Link
+                                            href={route('admin.slots', { month, date: d.date })}
+                                            {...keep}
+                                            aria-label={d.label}
+                                            aria-current={d.date === selected?.date ? 'date' : undefined}
+                                            className={
+                                                'flex w-full flex-col gap-1 rounded-md border px-1 pt-0.5 pb-1.5 text-left ' +
+                                                (d.date === selected?.date ? 'border-brand ring-brand ring-2' : 'border-line') +
+                                                (d.closed ? 'bg-line/50' : 'bg-white')
+                                            }
+                                        >
+                                            <DayCell d={d} />
+                                        </Link>
+                                    )
+                                }
                             />
                         </section>
                     ))}
                 </div>
 
                 {/* 広い画面で何も選んでいないときの案内 */}
-                {!selected && (
+                {!selected && !picking && (
                     <aside className="border-line text-ink-soft hidden w-[400px] shrink-0 rounded-xl border bg-white p-5 text-sm min-[1440px]:block">
                         日を選ぶと、その日の予約（電話・キャンセル）と、枠の状態の切替がここに出ます。
                     </aside>
                 )}
 
-                {selected && (
+                {selected && !picking && (
                     <>
                         {/* 狭い画面ではカレンダーの上に重ねるので、外側を押したら閉じる */}
                         <Link href={closeHref} {...keep} aria-label="パネルを閉じる" className="fixed inset-0 z-30 bg-black/25 min-[1440px]:hidden" />
@@ -262,6 +320,42 @@ export default function AdminSlots({ month, prevMonth, nextMonth, months, select
                     </>
                 )}
             </div>
+
+            {/* まとめて選んでいるあいだの操作。画面の下に固定する */}
+            {picking && (
+                <div className="border-line fixed inset-x-0 bottom-0 z-40 border-t bg-white px-4 py-3 shadow-2xl">
+                    <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2">
+                        <span className="text-sm font-bold">{picked.length}日を選択中</span>
+                        <button
+                            type="button"
+                            onClick={() => applyBulk('closed')}
+                            disabled={picked.length === 0 || busy}
+                            className="bg-brand disabled:bg-line disabled:text-ink-soft ml-auto rounded-lg px-4 py-2 text-sm font-bold text-white"
+                        >
+                            お休みにする
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => applyBulk('open')}
+                            disabled={picked.length === 0 || busy}
+                            className="border-brand text-brand disabled:border-line disabled:text-ink-soft rounded-lg border bg-white px-4 py-2 text-sm font-bold"
+                        >
+                            営業に戻す
+                        </button>
+                        <button type="button" onClick={stopPicking} className="text-ink-soft px-2 py-2 text-sm">
+                            やめる
+                        </button>
+                        {bulkError && (
+                            <p role="alert" className="text-alert w-full text-xs font-bold">
+                                {bulkError}
+                            </p>
+                        )}
+                        <p className="text-ink-soft w-full text-xs">
+                            予約が入っている枠はお休みにせず、受付停止にします（キャンセルを入力してからお休みにできます）。
+                        </p>
+                    </div>
+                </div>
+            )}
         </AdminShell>
     );
 }

@@ -57,13 +57,18 @@ Route::middleware(['auth', 'staff'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/reservations/{reservation}/refund-resolved', [Admin\ReservationController::class, 'refundResolved'])->name('reservations.refund-resolved');
     Route::get('/slots', [Admin\SlotController::class, 'index'])->name('slots');
     Route::patch('/slots/{slot}', [Admin\SlotController::class, 'update'])->name('slots.update');
+    Route::patch('/days', [Admin\SlotController::class, 'updateDays'])->name('days.bulk'); // 何日かをまとめてお休み／営業
     Route::patch('/days/{date}', [Admin\SlotController::class, 'updateDay'])->name('days.update');
     Route::get('/settings', [Admin\SettingsController::class, 'edit'])->name('settings');
     Route::patch('/settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
     Route::post('/settings/line/group', [Admin\SettingsController::class, 'chooseLineGroup'])->name('settings.line.group');
     Route::post('/settings/line/test', [Admin\SettingsController::class, 'testLine'])->name('settings.line.test');
     Route::get('/members', [Admin\MemberController::class, 'index'])->name('members');
+    Route::get('/members/new', [Admin\MemberController::class, 'create'])->name('members.new'); // {id} より先に
+    Route::post('/members', [Admin\MemberController::class, 'store'])->name('members.store');
     Route::get('/members/{id}', [Admin\MemberController::class, 'show'])->name('members.show');
+    Route::get('/members/{member}/edit', [Admin\MemberController::class, 'edit'])->name('members.edit');
+    Route::patch('/members/{member}', [Admin\MemberController::class, 'update'])->name('members.update');
 });
 
 // Stripe の通知（署名で確かめる）

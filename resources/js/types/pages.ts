@@ -160,7 +160,8 @@ export type AdminSlotsProps = {
         month: string;
         label: string;
         leadingBlanks: number;
-        days: (CalendarDay & { label: string; closed: boolean; slots: AdminSlotCell[] })[];
+        /** past は今日より前の日（まとめて選ぶときに選べない） */
+        days: (CalendarDay & { label: string; closed: boolean; past: boolean; slots: AdminSlotCell[] })[];
     }[];
     /** 選んでいる日（?date=）。パネルに出す。選んでいなければ null */
     selected: {
@@ -170,6 +171,8 @@ export type AdminSlotsProps = {
         /** 1日まとめての操作。営業の枠があれば pause、受付停止だけなら resume、どちらもなければ null */
         dayAction: 'pause' | 'resume' | null;
     } | null;
+    /** まとめてお休み／営業にしたあとのお知らせ（受付停止にとどめた枠も書く） */
+    notice?: string | null;
 };
 
 // ---- 生徒さん ----
@@ -279,4 +282,14 @@ export type AdminMemberShowProps = {
     /** email はメールの無い生徒さんだと null（ログインのメールが届かない） */
     member: { id: string; memberNo: string; name: string; phone: string; email: string | null } | null;
     months: { month: string; label: string; submitted: boolean; changeRemaining: number; sessions: string[] }[];
+    /** 「T043 佐藤 陽子 さんを登録しました」「保存しました」など */
+    notice?: string | null;
+};
+
+/** 生徒さんの登録（member が null）と編集 */
+export type AdminMemberFormProps = {
+    member: { id: string; memberNo: string; name: string; phone: string; email: string | null } | null;
+    /** 登録で振られる会員番号（編集のときは null） */
+    nextMemberNo: string | null;
+    errors?: Record<string, string>;
 };

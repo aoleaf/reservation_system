@@ -10,7 +10,8 @@ declare global {
     const route: typeof routeFn;
 }
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+// タブに出す名前。本番のイメージは GitHub Actions でビルドし、VITE_APP_NAME を渡さないので、ここで決める
+const appName = 'つちのね';
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,

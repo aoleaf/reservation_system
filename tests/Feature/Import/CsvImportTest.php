@@ -74,6 +74,9 @@ class CsvImportTest extends TestCase
         // 番号もメールも無い行をもう一度流すと、同じ人が2人できないように止める
         $this->artisan('import:members', ['file' => $this->csv("名前,電話番号\n新しい 人,090-7777-8888\n")])
             ->expectsOutputToContain('T011 でもう登録されています')->assertFailed();
+        // 電話番号は数字だけで比べる（ハイフンを付けずに書いても同じ人）
+        $this->artisan('import:members', ['file' => $this->csv("名前,電話番号\n新しい 人,09077778888\n")])
+            ->expectsOutputToContain('T011 でもう登録されています')->assertFailed();
         $this->assertSame(4, Member::query()->count());
     }
 

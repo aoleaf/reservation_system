@@ -10,6 +10,7 @@ export const {
     changeMonthlySession,
     setSlotStatus,
     setDayStatus,
+    setDaysStatus,
     cancelByToken,
     cancelByStaff,
     resolveRefund,
@@ -18,4 +19,6 @@ export const {
     testLine,
     requestMemberLogin,
     confirmMemberLogin,
+    createMember,
+    updateMember,
 } = httpActions;

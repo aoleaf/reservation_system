@@ -23,9 +23,9 @@
 1. このリポジトリの `develop` を `main` にマージすると、Actions の「image」が動いて、次の2つのイメージができる
    - `ghcr.io/aoleaf/reservation_system-app`（PHP）
    - `ghcr.io/aoleaf/reservation_system-web`（nginx）
-   - main へは、先に #25・#26（取り消しの PR）を「Revert」して取り消しを戻してから、develop をマージする（入力チェックと LINE 通知が抜けないように）
+   - main へは、develop から「Create a merge commit」でマージする（機能のブランチを直接 main に向けない）
 2. GitHub の「Actions」で image が緑になり、リポジトリの「Packages」に2つのイメージがあることを確かめる
-3. **サーバーがイメージを取ってこられるようにする**：リポジトリが非公開なら、イメージも非公開になる。GitHub で「Personal access token（classic）」を `read:packages` だけの権限で作っておく（手順 5 で使う）
+3. リポジトリは公開なので、イメージも公開になり、サーバーはログインしなくても取ってこられる（`docker login` もトークンも要らない）。リポジトリを非公開にしたときだけ、`read:packages` だけの権限の「Personal access token（classic）」を作り、サーバーで `docker login ghcr.io` する
 
 ## 2. サーバーを作る（Lightsail）
 
@@ -63,16 +63,15 @@ sudo usermod -aG docker $USER
 
 - Ubuntu はセキュリティの更新を自動で入れる（unattended-upgrades）。止めない
 
-## 5. コードの置き場所と、イメージの取り込み
+## 5. 手順のファイルを取ってくる
 
 ```bash
-# 手順のファイル（deploy フォルダ）を取ってくる。GitHub に読み取り専用の「デプロイキー」を登録して clone する
-git clone git@github.com:aoleaf/reservation_system.git
+# 手順のファイル（deploy フォルダ）を取ってくる。リポジトリは公開なので https で clone できる（鍵は要らない）
+git clone https://github.com/aoleaf/reservation_system.git
 cd reservation_system/deploy
-
-# イメージを取ってこられるようにする（手順 1-3 のトークンを、聞かれたときに貼る）
-docker login ghcr.io -u （GitHub のユーザー名）
 ```
+
+- イメージは手順 7 の `./deploy.sh` が取ってくる（ログインは要らない。手順 1-3）
 
 ## 6. `.env` を書く（ご自身で）
 
